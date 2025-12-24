@@ -118,3 +118,7 @@ func TestValidateJWT(t *testing.T) {
 		})
 	}
 }
+
+func TestGetBearerToken(t *testing.T) {
+
+}

@@ -12,7 +12,8 @@ import (
 )
 
 type apiConfig struct {
-	db *database.Queries
+	db     *database.Queries
+	secret string
 }
 
 func main() {
@@ -25,6 +26,11 @@ func main() {
 		log.Fatal("DB_URL must be set")
 	}
 
+	secret := os.Getenv("SECRET")
+	if secret == "" {
+		log.Fatal("SECRET must be set")
+	}
+
 	db, err := sql.Open("postgres", dbURL)
 	if err != nil {
 		log.Fatalf("Error opening database: %s", err)
@@ -33,7 +39,8 @@ func main() {
 	dbQueries := database.New(db)
 
 	apiCfg := apiConfig{
-		db: dbQueries,
+		db:     dbQueries,
+		secret: secret,
 	}
 
 	mux := http.NewServeMux()
@@ -47,6 +54,7 @@ func main() {
 	mux.HandleFunc("POST /users", apiCfg.handlerCreateUser)
 	mux.HandleFunc("POST /lessons", apiCfg.handlerBookLesson)
 	mux.HandleFunc("GET /lessons", apiCfg.handlerGetAllLessonsForUser)
+	mux.HandleFunc("POST /login", apiCfg.handlerLogin)
 
 	log.Printf("Serving on port: %s\n", port)
 	log.Fatal(srv.ListenAndServe())

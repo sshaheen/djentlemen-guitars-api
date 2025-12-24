@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/sshaheen/djentlemen-guitars-api/internal/auth"
 	"github.com/sshaheen/djentlemen-guitars-api/internal/database"
 )
 
@@ -16,7 +17,6 @@ func (cfg *apiConfig) handlerBookLesson(w http.ResponseWriter, r *http.Request) 
 		FirstName  string    `json:"first_name"`
 		LastName   string    `json:"last_name"`
 		Teacher    string    `json:"teacher"`
-		UserID     uuid.UUID `json:"user_id"`
 	}
 
 	type returnVals struct {
@@ -31,9 +31,21 @@ func (cfg *apiConfig) handlerBookLesson(w http.ResponseWriter, r *http.Request) 
 		UserID     uuid.UUID `json:"user_id"`
 	}
 
+	token, err := auth.GetBearerToken(r.Header)
+	if err != nil {
+		respondWithError(w, http.StatusUnauthorized, "Couldn't find JWT", err)
+		return
+	}
+
+	userID, err := auth.ValidateJWT(token, cfg.secret)
+	if err != nil {
+		respondWithError(w, http.StatusUnauthorized, "Couldn't validate JWT", err)
+		return
+	}
+
 	decoder := json.NewDecoder(r.Body)
 	params := parameters{}
-	err := decoder.Decode(&params)
+	err = decoder.Decode(&params)
 	if err != nil {
 		respondWithError(w, 500, "failed to decode json", err)
 		return
@@ -45,7 +57,7 @@ func (cfg *apiConfig) handlerBookLesson(w http.ResponseWriter, r *http.Request) 
 		FirstName:  params.FirstName,
 		LastName:   params.LastName,
 		Teacher:    params.Teacher,
-		UserID:     params.UserID,
+		UserID:     userID,
 	}
 
 	lesson, err := cfg.db.CreateLesson(r.Context(), args)
