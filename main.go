@@ -46,6 +46,7 @@ func main() {
 	mux.Handle("/", http.FileServer(http.Dir(filepathRoot)))
 	mux.HandleFunc("POST /users", apiCfg.handlerCreateUser)
 	mux.HandleFunc("POST /lessons", apiCfg.handlerBookLesson)
+	mux.HandleFunc("GET /lessons", apiCfg.handlerGetAllLessonsForUser)
 
 	log.Printf("Serving on port: %s\n", port)
 	log.Fatal(srv.ListenAndServe())

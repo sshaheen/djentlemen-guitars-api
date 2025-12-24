@@ -11,20 +11,24 @@ import (
 
 func (cfg *apiConfig) handlerBookLesson(w http.ResponseWriter, r *http.Request) {
 	type parameters struct {
-		Email     string `json:"email"`
-		FirstName string `json:"first_name"`
-		LastName  string `json:"last_name"`
-		Teacher   string `json:"teacher"`
+		LessonTime time.Time `json:"lesson_time"`
+		Email      string    `json:"email"`
+		FirstName  string    `json:"first_name"`
+		LastName   string    `json:"last_name"`
+		Teacher    string    `json:"teacher"`
+		UserID     uuid.UUID `json:"user_id"`
 	}
 
 	type returnVals struct {
-		ID        uuid.UUID `json:"id"`
-		CreatedAt time.Time `json:"created_at"`
-		UpdatedAt time.Time `json:"updated_at"`
-		Email     string    `json:"email"`
-		FirstName string    `json:"first_name"`
-		LastName  string    `json:"last_name"`
-		Teacher   string    `json:"teacher"`
+		ID         uuid.UUID `json:"id"`
+		CreatedAt  time.Time `json:"created_at"`
+		UpdatedAt  time.Time `json:"updated_at"`
+		LessonTime time.Time `json:"lesson_time"`
+		Email      string    `json:"email"`
+		FirstName  string    `json:"first_name"`
+		LastName   string    `json:"last_name"`
+		Teacher    string    `json:"teacher"`
+		UserID     uuid.UUID `json:"user_id"`
 	}
 
 	decoder := json.NewDecoder(r.Body)
@@ -32,28 +36,34 @@ func (cfg *apiConfig) handlerBookLesson(w http.ResponseWriter, r *http.Request) 
 	err := decoder.Decode(&params)
 	if err != nil {
 		respondWithError(w, 500, "failed to decode json", err)
+		return
 	}
 
 	args := database.CreateLessonParams{
-		Email:     params.Email,
-		FirstName: params.FirstName,
-		LastName:  params.LastName,
-		Teacher:   params.Teacher,
+		LessonTime: params.LessonTime,
+		Email:      params.Email,
+		FirstName:  params.FirstName,
+		LastName:   params.LastName,
+		Teacher:    params.Teacher,
+		UserID:     params.UserID,
 	}
 
 	lesson, err := cfg.db.CreateLesson(r.Context(), args)
 	if err != nil {
 		respondWithError(w, 500, "failed to create lesson", err)
+		return
 	}
 
 	res := returnVals{
 		lesson.ID,
 		lesson.CreatedAt,
 		lesson.UpdatedAt,
+		lesson.LessonTime,
 		lesson.Email,
 		lesson.FirstName,
 		lesson.LastName,
 		lesson.Teacher,
+		lesson.UserID,
 	}
 
 	respondWithJSON(w, 200, res)

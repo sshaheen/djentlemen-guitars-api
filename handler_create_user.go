@@ -42,6 +42,7 @@ func (cfg *apiConfig) handlerCreateUser(w http.ResponseWriter, r *http.Request) 
 	err := decoder.Decode(&params)
 	if err != nil {
 		respondWithError(w, 500, "failed to decode json", err)
+		return
 	}
 
 	args := database.CreateUserParams{
@@ -54,6 +55,7 @@ func (cfg *apiConfig) handlerCreateUser(w http.ResponseWriter, r *http.Request) 
 	user, err := cfg.db.CreateUser(r.Context(), args)
 	if err != nil {
 		respondWithError(w, 500, "failed to create user in db", err)
+		return
 	}
 
 	res := returnVals{

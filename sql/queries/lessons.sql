@@ -1,5 +1,5 @@
 -- name: CreateLesson :one
-INSERT INTO lessons (id, created_at, updated_at, email, first_name, last_name, teacher)
+INSERT INTO lessons (id, created_at, updated_at, lesson_time, email, first_name, last_name, teacher, user_id)
 VALUES (
   gen_random_uuid(),
   NOW(),
@@ -7,6 +7,8 @@ VALUES (
   $1,
   $2,
   $3,
-  $4
+  $4,
+  $5,
+  $6
 )
 RETURNING *;
