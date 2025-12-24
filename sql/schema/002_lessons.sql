@@ -4,11 +4,11 @@ CREATE TABLE lessons (
   created_at TIMESTAMP NOT NULL,
   updated_at TIMESTAMP NOT NULL,
   lesson_time TIMESTAMP NOT NULL,
-  email TEXT NOT NULL UNIQUE,
+  email TEXT NOT NULL REFERENCES users(email),
   first_name TEXT NOT NULL,
   last_name TEXT NOT NULL,
   teacher TEXT NOT NULL,
-  user_id UUID NOT NULL UNIQUE
+  user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE
 );
 
 -- +goose Down

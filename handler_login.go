@@ -7,21 +7,22 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/sshaheen/djentlemen-guitars-api/internal/auth"
+	"github.com/sshaheen/djentlemen-guitars-api/internal/database"
 )
 
 func (cfg *apiConfig) handlerLogin(w http.ResponseWriter, r *http.Request) {
 	type loginData struct {
-		Password         string `json:"password"`
-		Email            string `json:"email"`
-		ExpiresInSeconds int    `json:"expires_in_seconds"`
+		Password string `json:"password"`
+		Email    string `json:"email"`
 	}
 
 	type loginResponse struct {
-		ID        uuid.UUID `json:"id"`
-		CreatedAt time.Time `json:"created_at"`
-		UpdatedAt time.Time `json:"updated_at"`
-		Email     string    `json:"email"`
-		Token     string    `json:"token"`
+		ID           uuid.UUID `json:"id"`
+		CreatedAt    time.Time `json:"created_at"`
+		UpdatedAt    time.Time `json:"updated_at"`
+		Email        string    `json:"email"`
+		Token        string    `json:"token"`
+		RefreshToken string    `json:"refresh_token"`
 	}
 
 	decoder := json.NewDecoder(r.Body)
@@ -44,14 +45,25 @@ func (cfg *apiConfig) handlerLogin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	expirationTime := time.Hour
-	if userData.ExpiresInSeconds > 0 && userData.ExpiresInSeconds < 3600 {
-		expirationTime = time.Duration(userData.ExpiresInSeconds) * time.Second
-	}
+	tokenExpirationTime := time.Hour
+	refreshTokExpTime := time.Hour * 24 * 60
 
-	accessToken, err := auth.MakeJWT(user.ID, cfg.secret, expirationTime)
+	accessToken, err := auth.MakeJWT(user.ID, cfg.jwtSecret, tokenExpirationTime)
 	if err != nil {
 		respondWithError(w, 500, "failed to create access token", err)
+		return
+	}
+
+	refreshToken := auth.MakeRefreshToken()
+
+	_, err = cfg.db.CreateRefreshToken(r.Context(), database.CreateRefreshTokenParams{
+		UserID:    user.ID,
+		Token:     refreshToken,
+		ExpiresAt: time.Now().UTC().Add(refreshTokExpTime),
+	})
+
+	if err != nil {
+		respondWithError(w, http.StatusInternalServerError, "Couldn't save refresh token", err)
 		return
 	}
 
@@ -61,6 +73,7 @@ func (cfg *apiConfig) handlerLogin(w http.ResponseWriter, r *http.Request) {
 		user.UpdatedAt,
 		user.Email,
 		accessToken,
+		refreshToken,
 	}
 
 	respondWithJSON(w, 200, responseData)

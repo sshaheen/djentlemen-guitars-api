@@ -12,8 +12,8 @@ import (
 )
 
 type apiConfig struct {
-	db     *database.Queries
-	secret string
+	db        *database.Queries
+	jwtSecret string
 }
 
 func main() {
@@ -39,8 +39,8 @@ func main() {
 	dbQueries := database.New(db)
 
 	apiCfg := apiConfig{
-		db:     dbQueries,
-		secret: secret,
+		db:        dbQueries,
+		jwtSecret: secret,
 	}
 
 	mux := http.NewServeMux()
@@ -55,6 +55,9 @@ func main() {
 	mux.HandleFunc("POST /lessons", apiCfg.handlerBookLesson)
 	mux.HandleFunc("GET /lessons", apiCfg.handlerGetAllLessonsForUser)
 	mux.HandleFunc("POST /login", apiCfg.handlerLogin)
+	mux.HandleFunc("POST /refresh", apiCfg.handlerRefresh)
+	mux.HandleFunc("POST /revoke", apiCfg.handlerRevoke)
+	mux.HandleFunc("PUT /users", apiCfg.handlerUserUpdate)
 
 	log.Printf("Serving on port: %s\n", port)
 	log.Fatal(srv.ListenAndServe())

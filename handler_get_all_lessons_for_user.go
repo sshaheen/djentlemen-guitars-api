@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/sshaheen/djentlemen-guitars-api/internal/auth"
 )
 
 func (cfg *apiConfig) handlerGetAllLessonsForUser(w http.ResponseWriter, r *http.Request) {
@@ -20,14 +21,19 @@ func (cfg *apiConfig) handlerGetAllLessonsForUser(w http.ResponseWriter, r *http
 		UserID     uuid.UUID `json:"user_id"`
 	}
 
-	userId := r.URL.Query().Get("user_id")
-	userUUID, err := uuid.Parse(userId)
+	token, err := auth.GetBearerToken(r.Header)
 	if err != nil {
-		respondWithError(w, 500, "failed to parse user id", err)
+		respondWithError(w, http.StatusUnauthorized, "Couldn't find JWT", err)
 		return
 	}
 
-	lessons, err := cfg.db.GetAllLessonsForUser(r.Context(), userUUID)
+	userID, err := auth.ValidateJWT(token, cfg.jwtSecret)
+	if err != nil {
+		respondWithError(w, http.StatusUnauthorized, "Couldn't validate JWT", err)
+		return
+	}
+
+	lessons, err := cfg.db.GetAllLessonsForUser(r.Context(), userID)
 	if err != nil {
 		respondWithError(w, 500, "failed to get lessons from db", err)
 		return
