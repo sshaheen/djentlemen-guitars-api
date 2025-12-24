@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/sshaheen/djentlemen-guitars-api/internal/auth"
 	"github.com/sshaheen/djentlemen-guitars-api/internal/database"
 )
 
@@ -14,6 +15,7 @@ type User struct {
 	CreatedAt time.Time `json:"created_at"`
 	UpdatedAt time.Time `json:"updated_at"`
 	Email     string    `json:"email"`
+	Password  string    `json:"password"`
 	FirstName string    `json:"first_name"`
 	LastName  string    `json:"last_name"`
 	Age       int       `json:"age"`
@@ -22,6 +24,7 @@ type User struct {
 func (cfg *apiConfig) handlerCreateUser(w http.ResponseWriter, r *http.Request) {
 	type parameters struct {
 		Email     string `json:"email"`
+		Password  string `json:"password"`
 		FirstName string `json:"first_name"`
 		LastName  string `json:"last_name"`
 		Age       int    `json:"age"`
@@ -45,11 +48,18 @@ func (cfg *apiConfig) handlerCreateUser(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
+	hashedPassword, err := auth.HashPassword(params.Password)
+	if err != nil {
+		respondWithError(w, 500, "failed to hash password", err)
+		return
+	}
+
 	args := database.CreateUserParams{
-		Email:     params.Email,
-		FirstName: params.FirstName,
-		LastName:  params.LastName,
-		Age:       int32(params.Age),
+		Email:          params.Email,
+		HashedPassword: hashedPassword,
+		FirstName:      params.FirstName,
+		LastName:       params.LastName,
+		Age:            int32(params.Age),
 	}
 
 	user, err := cfg.db.CreateUser(r.Context(), args)

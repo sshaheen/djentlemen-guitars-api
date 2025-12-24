@@ -1,5 +1,5 @@
 -- name: CreateUser :one
-INSERT INTO users (id, created_at, updated_at, email, first_name, last_name, age)
+INSERT INTO users (id, created_at, updated_at, email, hashed_password, first_name, last_name, age)
 VALUES (
   gen_random_uuid(),
   NOW(),
@@ -7,6 +7,7 @@ VALUES (
   $1,
   $2,
   $3,
-  $4
+  $4,
+  $5
 )
 RETURNING *;
