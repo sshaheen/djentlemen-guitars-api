@@ -33,13 +33,13 @@ func (cfg *apiConfig) handlerLogin(w http.ResponseWriter, r *http.Request) {
 
 	user, err := cfg.db.GetUserByEmail(r.Context(), userData.Email)
 	if err != nil {
-		respondWithError(w, 500, "failed to get user by email", err)
+		respondWithError(w, 500, "a user doesn't exist for that email", err)
 		return
 	}
 
 	valid, err := auth.CheckPasswordHash(userData.Password, user.HashedPassword)
 	if err != nil || !valid {
-		respondWithError(w, 500, "incorrect email or password", err)
+		respondWithError(w, 500, "the password you entered is incorrect", err)
 		return
 	}
 
@@ -61,7 +61,7 @@ func (cfg *apiConfig) handlerLogin(w http.ResponseWriter, r *http.Request) {
 	})
 
 	if err != nil {
-		respondWithError(w, http.StatusInternalServerError, "Couldn't save refresh token", err)
+		respondWithError(w, http.StatusInternalServerError, "couldn't save refresh token", err)
 		return
 	}
 
