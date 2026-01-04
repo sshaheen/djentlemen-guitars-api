@@ -8,6 +8,13 @@ Djentlemen Guitars is a web app for booking guitar lessons.
 The API has routes for creating users, logging them in, fetching their lessons, and allowing them to book lessons.  
 It also allows teachers to create accounts, log in, and view their lessons.
 
+The api should be used with the [frontend application](https://github.com/sshaheen/djentlemen-guitars-frontend)
+
+## Motivation
+
+I built this project for the Boot.dev backend developer course.  
+My goal was to build a guitar lesson scheduling app that allowed students to book lessons with teachers.
+
 ## Tech Stack
 
 - Language: Go
@@ -27,7 +34,15 @@ It also allows teachers to create accounts, log in, and view their lessons.
 - Teachers can view all their lessons
 - Role-based access (student vs teacher)
 
-## Getting Started
+## Quick Start
+- Clone the repository
+- Set up the DB
+- Clone the frontend
+- Set up the env variables
+- Run the backend and frontend
+- Test the app by creating students and teachers and booking lessons
+
+## Usage
 
 ### Prerequisites
 
@@ -86,3 +101,7 @@ sqlc generate
 ```bash
 go build -o out && ./out
 ```
+
+## Contributing
+Feel free to clone the backend and frontend and test it as you like.  
+If you find any bugs please report them. I encourage you to take a crack at fixing them if you'd like!
