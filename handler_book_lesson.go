@@ -17,6 +17,7 @@ func (cfg *apiConfig) handlerBookLesson(w http.ResponseWriter, r *http.Request) 
 		FirstName  string    `json:"first_name"`
 		LastName   string    `json:"last_name"`
 		Teacher    string    `json:"teacher"`
+		TeacherID  string    `json:"teacher_id"`
 	}
 
 	type returnVals struct {
@@ -51,6 +52,12 @@ func (cfg *apiConfig) handlerBookLesson(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
+	teacherID, err := uuid.Parse(params.TeacherID)
+	if err != nil {
+		respondWithError(w, 500, "failed to parse teacher id", err)
+		return
+	}
+
 	args := database.CreateLessonParams{
 		LessonTime: params.LessonTime,
 		Email:      params.Email,
@@ -58,6 +65,7 @@ func (cfg *apiConfig) handlerBookLesson(w http.ResponseWriter, r *http.Request) 
 		LastName:   params.LastName,
 		Teacher:    params.Teacher,
 		UserID:     userID,
+		TeacherID:  teacherID,
 	}
 
 	lesson, err := cfg.db.CreateLesson(r.Context(), args)

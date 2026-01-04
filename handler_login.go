@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/google/uuid"
 	"github.com/sshaheen/djentlemen-guitars-api/internal/auth"
 	"github.com/sshaheen/djentlemen-guitars-api/internal/database"
 )
@@ -55,7 +56,7 @@ func (cfg *apiConfig) handlerLogin(w http.ResponseWriter, r *http.Request) {
 	refreshToken := auth.MakeRefreshToken()
 
 	_, err = cfg.db.CreateRefreshToken(r.Context(), database.CreateRefreshTokenParams{
-		UserID:    user.ID,
+		UserID:    uuid.NullUUID{user.ID, true},
 		Token:     refreshToken,
 		ExpiresAt: time.Now().UTC().Add(refreshTokExpTime),
 	})

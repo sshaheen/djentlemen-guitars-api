@@ -8,7 +8,8 @@ CREATE TABLE lessons (
   first_name TEXT NOT NULL,
   last_name TEXT NOT NULL,
   teacher TEXT NOT NULL,
-  user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE
+  user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  teacher_id UUID NOT NULL REFERENCES teachers(id) ON DELETE CASCADE
 );
 
 -- +goose Down

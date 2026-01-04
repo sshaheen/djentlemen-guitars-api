@@ -58,6 +58,10 @@ func main() {
 	mux.HandleFunc("POST /refresh", apiCfg.handlerRefresh)
 	mux.HandleFunc("POST /revoke", apiCfg.handlerRevoke)
 	mux.HandleFunc("PUT /users", apiCfg.handlerUserUpdate)
+	mux.HandleFunc("POST /teacher_login", apiCfg.handlerTeacherLogin)
+	mux.HandleFunc("POST /teachers", apiCfg.handlerCreateTeacher)
+	mux.HandleFunc("GET /teacher_lessons", apiCfg.handlerGetAllLessonsForTeacher)
+	mux.HandleFunc("GET /teachers", apiCfg.handlerGetAllTeachers)
 
 	log.Printf("Serving on port: %s\n", port)
 	log.Fatal(srv.ListenAndServe())
