@@ -56,7 +56,7 @@ func (cfg *apiConfig) handlerTeacherLogin(w http.ResponseWriter, r *http.Request
 	refreshToken := auth.MakeRefreshToken()
 
 	_, err = cfg.db.CreateRefreshToken(r.Context(), database.CreateRefreshTokenParams{
-		TeacherID: uuid.NullUUID{user.ID, true},
+		TeacherID: uuid.NullUUID{UUID: user.ID, Valid: true},
 		Token:     refreshToken,
 		ExpiresAt: time.Now().UTC().Add(refreshTokExpTime),
 	})
